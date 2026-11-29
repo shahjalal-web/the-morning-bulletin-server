@@ -92,7 +92,12 @@ describe("site setup", () => {
     };
     const sportsBlock = (home: { sections: { category?: { alternates: { en: string } }; items?: { id: string }[] }[] }) =>
       home.sections.find((s) => s.category?.alternates.en === "sports")!.items!.map((i) => i.id);
-    const firstBlock = (home: { lead: { id: string }; top: { id: string }[] }) => [home.lead.id, ...home.top.map((s) => s.id)];
+    // The first block: lead, top stories, and the row of newest stories under them (large screens).
+    const firstBlock = (home: { lead: { id: string }; top: { id: string }[]; latest: { id: string }[] }) => [
+      home.lead.id,
+      ...home.top.map((s) => s.id),
+      ...home.latest.map((s) => s.id),
+    ];
 
     const both = await publish("Golden Boy award goes to a defender");
     let home = (await request(ctx.app).get("/api/v1/homepage?locale=en")).body.data;

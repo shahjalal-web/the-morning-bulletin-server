@@ -247,7 +247,8 @@ export async function homepage(locale: Locale) {
     markProminent(newest);
     top.push(...newest);
   }
-  const latest = await take({}, 8);
+  // More of the newest stories, shown in the first block under the top stories (so the same rule applies).
+  const latest = await take(inTop, 8);
   const editorsPicks = await take({ isEditorsPick: true }, 4, "editorsPickAt");
   const explainers = await take({ format: "explainer" }, 4);
   const visual = await take({ format: { $in: ["photo", "video", "gallery"] } }, 6);
