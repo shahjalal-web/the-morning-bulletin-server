@@ -9,6 +9,7 @@ export type Revalidator = (tags: string[]) => Promise<void>;
  *   articles                   every article list (home, latest, sections, sitemaps)
  *   article:<locale>:<slug>    one article page (current and previous slugs)
  *   article-group:<id>         translation links for a story
+ *   byline:<userId>            every story page that carries this person's byline
  *   taxonomy, authors, settings, ads, pages
  */
 export const webhookRevalidator: Revalidator = async (tags) => {

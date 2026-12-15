@@ -55,8 +55,16 @@ export function createUserController(deps: { identity: IdentityProvider; revalid
         entityId: String(id),
         metadata: { from: before, to: { role: input.role, canPublish: input.canPublish, disabled: input.disabled } },
       });
-      if (input.author) await deps.revalidate(["authors", "articles"]);
+      if (input.author) await deps.revalidate(["authors", "articles", `byline:${String(id)}`]);
       res.json({ data: withId(updated) });
+    },
+
+    async remove(req: Request, res: Response) {
+      const { id } = parse(idParams, req.params);
+      const removed = await users.removeUser(req.auth!.profile, id);
+      await audit(req, { action: "user.remove", entityType: "user", entityId: String(id), metadata: removed });
+      await deps.revalidate(["authors", "articles", `byline:${String(id)}`]);
+      res.status(204).end();
     },
 
     async invite(req: Request, res: Response) {
@@ -71,7 +79,7 @@ export function createUserController(deps: { identity: IdentityProvider; revalid
       const input = parse(authorProfileSchema, req.body);
       const updated = await users.updateOwnByline(req.auth!.profile, input);
       await audit(req, { action: "user.author_profile", entityType: "user", entityId: String(req.auth!.profile._id) });
-      await deps.revalidate(["authors", "articles"]);
+      await deps.revalidate(["authors", "articles", `byline:${String(req.auth!.profile._id)}`]);
       res.json({ data: withId(updated) });
     },
 

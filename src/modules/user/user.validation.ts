@@ -6,6 +6,34 @@ import { roleKey } from "../role/role.validation.js";
 const localizedText = (max: number) =>
   z.object({ bn: z.string().trim().max(max).optional(), en: z.string().trim().max(max).optional() }).strict();
 
+/** Social networks a byline may link to, with the web addresses each one may use. */
+export const SOCIAL_HOSTS = {
+  facebook: ["facebook.com", "fb.com"],
+  x: ["x.com", "twitter.com"],
+  instagram: ["instagram.com"],
+  linkedin: ["linkedin.com"],
+  youtube: ["youtube.com", "youtu.be"],
+  website: null,
+} as const;
+export type SocialKey = keyof typeof SOCIAL_HOSTS;
+
+const socialLink = (hosts: readonly string[] | null) =>
+  z.union([
+    z.literal(""),
+    z
+      .url({ protocol: /^https$/ })
+      .max(300)
+      .refine((u) => {
+        if (!hosts) return true;
+        const host = new URL(u).hostname.toLowerCase();
+        return hosts.some((h) => host === h || host.endsWith(`.${h}`));
+      }, "This link is not for that network"),
+  ]);
+
+const socialSchema = z
+  .object(Object.fromEntries(Object.entries(SOCIAL_HOSTS).map(([k, hosts]) => [k, socialLink(hosts).optional()])) as Record<SocialKey, z.ZodOptional<ReturnType<typeof socialLink>>>)
+  .strict();
+
 export const authorProfileSchema = z
   .object({
     isPublic: z.boolean().optional(),
@@ -19,6 +47,7 @@ export const authorProfileSchema = z
     name: localizedText(120).optional(),
     bio: localizedText(600).optional(),
     avatarUrl: z.union([z.literal(""), z.url({ protocol: /^https$/ })]).optional(),
+    social: socialSchema.optional(),
   })
   .strict();
 export type AuthorProfileInput = z.infer<typeof authorProfileSchema>;

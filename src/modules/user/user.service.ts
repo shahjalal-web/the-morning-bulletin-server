@@ -6,6 +6,7 @@ import { hasPermission, isKnownRole, isStaffRole, rolesWith } from "../../lib/pe
 import { sanitizePlain } from "../../lib/sanitize.js";
 import { escapeRegex } from "../../lib/text.js";
 import type { Locale } from "../../shared/constants.js";
+import { Article } from "../article/article.model.js";
 import { Bookmark } from "../bookmark/bookmark.model.js";
 import { Category } from "../category/category.model.js";
 import { serializeCategory } from "../category/category.serializer.js";
@@ -29,6 +30,7 @@ export function authorProfileUpdate(input: AuthorProfileInput) {
     if (input.bio?.[loc] !== undefined) set[`author.bio.${loc}`] = sanitizePlain(input.bio[loc]!);
   }
   if (input.avatarUrl !== undefined) set["author.avatarUrl"] = input.avatarUrl || null;
+  for (const [k, url] of Object.entries(input.social ?? {})) if (url !== undefined) set[`author.social.${k}`] = url || null;
   return set;
 }
 
@@ -57,7 +59,7 @@ export async function findPublicAuthorId(slug: string): Promise<Types.ObjectId |
 /* ---------------- Newsroom administration ---------------- */
 
 export async function listUsers(q: { page: number; limit: number; q?: string; role?: string }) {
-  const filter: Record<string, unknown> = {};
+  const filter: Record<string, unknown> = { removedAt: null };
   if (q.role) filter.role = q.role;
   if (q.q) {
     const p = new RegExp(escapeRegex(q.q), "i");
@@ -72,7 +74,7 @@ export async function listUsers(q: { page: number; limit: number; q?: string; ro
 
 /** Active newsroom staff, for byline pickers (no emails). */
 export function listStaff() {
-  return UserProfile.find({ role: { $in: rolesWith("article:create") }, disabled: false })
+  return UserProfile.find({ role: { $in: rolesWith("article:create") }, disabled: false, removedAt: null })
     .select("displayName role author.name author.slug")
     .sort({ displayName: 1 })
     .limit(500)
@@ -102,7 +104,7 @@ export async function updateUser(actor: Profile, id: Types.ObjectId, input: Upda
   const demotingAdmin = target.role === "admin" && ((input.role && input.role !== "admin") || input.disabled === true);
   if (demotingAdmin) {
     if (String(target._id) === String(actor._id)) throw new AppError("conflict", "You cannot remove your own admin access");
-    const admins = await UserProfile.countDocuments({ role: "admin", disabled: false });
+    const admins = await UserProfile.countDocuments({ role: "admin", disabled: false, removedAt: null });
     if (admins <= 1) throw new AppError("conflict", "At least one active admin must remain");
   }
   const set: Record<string, unknown> = { ...(input.author ? authorProfileUpdate(input.author) : {}) };
@@ -112,6 +114,31 @@ export async function updateUser(actor: Profile, id: Types.ObjectId, input: Upda
     before: { role: target.role, canPublish: target.canPublish, disabled: target.disabled },
     updated: updated!,
   };
+}
+
+/**
+ * Removes a person from the newsroom for good: they can no longer sign in, they
+ * disappear from the user and byline pickers, their author page closes, and
+ * their name is taken off every story (a story left without a byline shows the
+ * news desk). Revision history and the audit log keep the record.
+ */
+export async function removeUser(actor: Profile, id: Types.ObjectId) {
+  const target = await UserProfile.findById(id);
+  if (!target || target.removedAt) throw notFound("User");
+  if (String(target._id) === String(actor._id)) throw new AppError("conflict", "You cannot remove your own account");
+  if (actor.role !== "admin" && hasPermission(target.role, "users:manage")) {
+    throw forbidden("Only an admin can remove an admin or sub-admin account");
+  }
+  if (target.role === "admin" && !target.disabled) {
+    const admins = await UserProfile.countDocuments({ role: "admin", disabled: false, removedAt: null });
+    if (admins <= 1) throw new AppError("conflict", "At least one active admin must remain");
+  }
+  await UserProfile.updateOne(
+    { _id: id },
+    { $set: { removedAt: new Date(), disabled: true, canPublish: false, "author.isPublic": false }, $unset: { "author.slug": 1 } },
+  );
+  const { modifiedCount } = await Article.updateMany({ authors: id }, { $pull: { authors: id } });
+  return { email: target.email, role: target.role, stories: modifiedCount };
 }
 
 export async function updateOwnByline(actor: Profile, input: AuthorProfileInput) {
@@ -130,6 +157,9 @@ export async function inviteUser(actor: Profile, identity: IdentityProvider, inp
   const uid = existingUid ?? (await identity.createUser(input.email, input.displayName));
   const profile = await UserProfile.findOne({ firebaseUid: uid });
   let user;
+  if (profile?.removedAt) {
+    await UserProfile.updateOne({ _id: profile._id }, { $set: { disabled: false }, $unset: { removedAt: 1 } });
+  }
   if (profile) {
     user = (await updateUser(actor, profile._id, { role: input.role })).updated;
   } else {

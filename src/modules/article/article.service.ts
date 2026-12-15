@@ -13,7 +13,7 @@ export const CARD_FIELDS =
   "locale translationGroup status format title slug summary readingMinutes category authors featuredImage imageAlt imageCaption imageCredit breakingUntil publishedAt contentUpdatedAt";
 
 const CATEGORY_FIELDS = "name slug description parent order";
-const AUTHOR_FIELDS = "displayName author.isPublic author.slug author.name";
+const AUTHOR_FIELDS = "displayName author.isPublic author.slug author.name author.avatarUrl author.social";
 const MEDIA_FIELDS = "provider url width height alt caption credit focalX focalY";
 
 export function publishedFilter(locale: Locale, now = new Date()): QueryFilter<ArticleDoc> {

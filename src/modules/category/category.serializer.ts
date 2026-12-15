@@ -10,6 +10,8 @@ export interface LeanCategory {
   parent?: Types.ObjectId | null;
   order?: number;
   showInMenu?: boolean;
+  logoUrl?: string;
+  sidebarPromo?: boolean;
 }
 
 export function serializeCategory(c: LeanCategory, locale: Locale) {
@@ -20,6 +22,8 @@ export function serializeCategory(c: LeanCategory, locale: Locale) {
     description: pick(c.description, locale),
     parentId: c.parent ? String(c.parent) : null,
     inMenu: c.showInMenu !== false,
+    logoUrl: c.logoUrl || null,
+    sidebarPromo: c.sidebarPromo === true,
     alternates: { bn: c.slug.bn ?? null, en: c.slug.en ?? null },
   };
 }

@@ -16,12 +16,16 @@ export interface UserProfileDoc {
   /** Explicit permission for an author to publish their own stories. */
   canPublish: boolean;
   disabled: boolean;
+  /** Set when an administrator removes the person: hidden from every list and byline, cannot sign in. */
+  removedAt?: Date;
   author: {
     isPublic: boolean;
     slug?: string;
     name: Localized;
     bio: Localized;
     avatarUrl?: string;
+    /** Public profile links (https), keyed by network: facebook, x, instagram, linkedin, youtube, website. */
+    social?: Partial<Record<"facebook" | "x" | "instagram" | "linkedin" | "youtube" | "website", string>>;
   };
   preferences: {
     theme: "system" | "light" | "dark";
@@ -43,12 +47,21 @@ const userProfileSchema = new Schema<UserProfileDoc>(
     role: { type: String, default: "reader", maxlength: 40 },
     canPublish: { type: Boolean, default: false },
     disabled: { type: Boolean, default: false },
+    removedAt: Date,
     author: {
       isPublic: { type: Boolean, default: false },
       slug: { type: String, trim: true, maxlength: 80 },
       name: { type: localizedString({ maxlength: 120 }), default: () => ({}) },
       bio: { type: localizedString({ maxlength: 600 }), default: () => ({}) },
       avatarUrl: { type: String, maxlength: 500 },
+      social: {
+        facebook: { type: String, maxlength: 300 },
+        x: { type: String, maxlength: 300 },
+        instagram: { type: String, maxlength: 300 },
+        linkedin: { type: String, maxlength: 300 },
+        youtube: { type: String, maxlength: 300 },
+        website: { type: String, maxlength: 300 },
+      },
     },
     preferences: {
       theme: { type: String, enum: ["system", "light", "dark"], default: "system" },

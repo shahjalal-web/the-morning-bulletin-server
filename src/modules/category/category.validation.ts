@@ -26,6 +26,8 @@ export const categorySchema = z
     order: z.number().int().min(0).max(1000).optional(),
     isActive: z.boolean().optional(),
     showInMenu: z.boolean().optional(),
+    logoUrl: z.union([z.literal(""), z.url({ protocol: /^https$/ }).max(500)]).optional(),
+    sidebarPromo: z.boolean().optional(),
   })
   .strict();
 export const categoryUpdateSchema = categorySchema.partial().strict();

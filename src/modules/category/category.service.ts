@@ -77,7 +77,7 @@ export async function create(input: CategoryInput) {
   // A new section goes to the end of its menu unless a place is given.
   const last = input.order === undefined ? await Category.findOne({ parent: input.parent ?? null }).sort({ order: -1 }).select("order").lean() : null;
   const order = input.order ?? (last ? last.order + 10 : 10);
-  return Category.create({ ...input, order, name, slug, description: clean(input.description) });
+  return Category.create({ ...input, logoUrl: input.logoUrl || undefined, order, name, slug, description: clean(input.description) });
 }
 
 /**
@@ -131,8 +131,13 @@ export async function update(id: Types.ObjectId, input: CategoryUpdateInput) {
     }
   }
   if (input.description) for (const [k, v] of Object.entries(clean(input.description))) set[`description.${k}`] = v;
-  for (const k of ["parent", "order", "isActive", "showInMenu"] as const) if (input[k] !== undefined) set[k] = input[k];
-  const doc = await Category.findByIdAndUpdate(id, { $set: set }, { returnDocument: "after", runValidators: true });
+  for (const k of ["parent", "order", "isActive", "showInMenu", "sidebarPromo"] as const) if (input[k] !== undefined) set[k] = input[k];
+  const unset: Record<string, 1> = {};
+  if (input.logoUrl !== undefined) {
+    if (input.logoUrl) set.logoUrl = input.logoUrl;
+    else unset.logoUrl = 1;
+  }
+  const doc = await Category.findByIdAndUpdate(id, { $set: set, ...(Object.keys(unset).length ? { $unset: unset } : {}) }, { returnDocument: "after", runValidators: true });
   if (!doc) throw notFound("Category");
   return doc;
 }

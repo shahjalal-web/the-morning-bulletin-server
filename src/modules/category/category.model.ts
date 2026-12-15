@@ -14,6 +14,10 @@ export interface CategoryDoc {
   isActive: boolean;
   /** Shown in the site's menu bar (top-level) or its dropdown (subsection). The section page works either way. */
   showInMenu: boolean;
+  /** Optional section logo (https), shown on its sidebar card. */
+  logoUrl?: string;
+  /** Promoted as a small logo card in the site sidebar, above "Most read". */
+  sidebarPromo: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -33,6 +37,8 @@ const categorySchema = new Schema<CategoryDoc>(
     order: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true },
     showInMenu: { type: Boolean, default: true },
+    logoUrl: { type: String, maxlength: 500 },
+    sidebarPromo: { type: Boolean, default: false },
   },
   { timestamps: true },
 );
