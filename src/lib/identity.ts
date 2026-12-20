@@ -26,6 +26,8 @@ export interface IdentityProvider {
   findUidByEmail(email: string): Promise<string | null>;
   createUser(email: string, displayName?: string): Promise<string>;
   passwordResetLink(email: string): Promise<string>;
+  /** Changes the sign-in email and/or name; throws IdentityError("email_taken") when another account has the email. */
+  updateUser(uid: string, changes: { email?: string; displayName?: string }): Promise<void>;
 }
 
 export class IdentityError extends Error {
@@ -136,6 +138,16 @@ export class FirebaseIdentityProvider implements IdentityProvider {
 
   async passwordResetLink(email: string): Promise<string> {
     return this.auth().generatePasswordResetLink(email);
+  }
+
+  async updateUser(uid: string, changes: { email?: string; displayName?: string }): Promise<void> {
+    try {
+      await this.auth().updateUser(uid, changes);
+    } catch (err) {
+      logFailure("updateUser", err);
+      if ((err as { code?: string }).code === "auth/email-already-exists") throw new IdentityError("email_taken");
+      throw err;
+    }
   }
 
   async findUidByEmail(email: string): Promise<string | null> {

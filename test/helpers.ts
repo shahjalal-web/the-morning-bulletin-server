@@ -51,6 +51,11 @@ export class FakeIdentity implements IdentityProvider {
   async passwordResetLink(email: string) {
     return `https://example.test/reset?email=${email}`;
   }
+  updated: { uid: string; email?: string; displayName?: string }[] = [];
+  async updateUser(uid: string, changes: { email?: string; displayName?: string }) {
+    if (changes.email && [...this.known].some(([e, u]) => e === changes.email && u !== uid)) throw new IdentityError("email_taken");
+    this.updated.push({ uid, ...changes });
+  }
 }
 
 export const idToken = (uid: string, email = `${uid}@example.test`, authAgoSeconds = 10) =>

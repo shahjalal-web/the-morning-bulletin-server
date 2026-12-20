@@ -83,4 +83,34 @@ describe("removing a newsroom member", () => {
     const page = await request(ctx.app).get("/api/v1/authors/karim?locale=en");
     expect(page.body.data.social).toEqual({ facebook: "https://www.facebook.com/karim", website: "https://karim.example" });
   });
+
+  it("takes the byline details (photo, bio, links) while adding a reporter", async () => {
+    const admin = await staff("admin");
+    const res = await request(ctx.app)
+      .post(`${USERS}/invite`)
+      .set(admin.auth)
+      .send({
+        email: "new.reporter@example.test",
+        role: "author",
+        displayName: "Nadia",
+        author: {
+          isPublic: true,
+          slug: "nadia",
+          name: { bn: "নাদিয়া", en: "Nadia" },
+          bio: { en: "Covers health." },
+          avatarUrl: "https://res.cloudinary.com/demo/image/upload/nadia.jpg",
+          social: { facebook: "https://www.facebook.com/nadia" },
+        },
+      });
+    expect(res.status).toBe(201);
+    const page = await request(ctx.app).get("/api/v1/authors/nadia?locale=en");
+    expect(page.body.data).toMatchObject({
+      name: "Nadia",
+      bio: "Covers health.",
+      avatarUrl: "https://res.cloudinary.com/demo/image/upload/nadia.jpg",
+      social: { facebook: "https://www.facebook.com/nadia" },
+    });
+    const bad = await request(ctx.app).post(`${USERS}/invite`).set(admin.auth).send({ email: "x@example.test", role: "author", author: { social: { x: "https://evil.example" } } });
+    expect(bad.status).toBe(422);
+  });
 });

@@ -1,6 +1,6 @@
 import type { HydratedDocument, Types } from "mongoose";
 import { AppError, forbidden, notFound } from "../../lib/errors.js";
-import type { IdentityProvider } from "../../lib/identity.js";
+import { IdentityError, type IdentityProvider } from "../../lib/identity.js";
 import { logger } from "../../lib/logger.js";
 import { hasPermission, isKnownRole, isStaffRole, rolesWith } from "../../lib/permissions.js";
 import { sanitizePlain } from "../../lib/sanitize.js";
@@ -58,9 +58,12 @@ export async function findPublicAuthorId(slug: string): Promise<Types.ObjectId |
 
 /* ---------------- Newsroom administration ---------------- */
 
-export async function listUsers(q: { page: number; limit: number; q?: string; role?: string }) {
+export async function listUsers(q: { page: number; limit: number; q?: string; role?: string; kind?: "staff" | "readers" }) {
   const filter: Record<string, unknown> = { removedAt: null };
-  if (q.role) filter.role = q.role;
+  if (q.kind === "readers") filter.role = "reader";
+  else if (q.kind === "staff") filter.role = { $ne: "reader" };
+  // A role outside the chosen group matches nobody.
+  if (q.role) filter.role = !q.kind || (q.kind === "readers") === (q.role === "reader") ? q.role : { $in: [] };
   if (q.q) {
     const p = new RegExp(escapeRegex(q.q), "i");
     filter.$or = [{ email: p }, { displayName: p }];
@@ -89,11 +92,12 @@ function assertMayAssign(actor: Profile, role?: string) {
 }
 
 /**
- * Changes a user's role, publishing permission, status or byline. Guards
- * against locking the newsroom out: admins cannot demote themselves and the
- * last active admin cannot be removed.
+ * Changes a user's name, email, role, publishing permission, status or byline.
+ * Guards against locking the newsroom out: admins cannot demote themselves and
+ * the last active admin cannot be removed. A new email is changed in Firebase
+ * too, so the person signs in with it from then on.
  */
-export async function updateUser(actor: Profile, id: Types.ObjectId, input: UpdateUserInput) {
+export async function updateUser(actor: Profile, identity: IdentityProvider, id: Types.ObjectId, input: UpdateUserInput) {
   const target = await UserProfile.findById(id);
   if (!target) throw notFound("User");
   if (input.role && !isKnownRole(input.role)) throw new AppError("validation_failed", "Unknown role");
@@ -107,11 +111,26 @@ export async function updateUser(actor: Profile, id: Types.ObjectId, input: Upda
     const admins = await UserProfile.countDocuments({ role: "admin", disabled: false, removedAt: null });
     if (admins <= 1) throw new AppError("conflict", "At least one active admin must remain");
   }
+  const email = input.email !== undefined && input.email !== target.email ? input.email : undefined;
+  const displayName = input.displayName !== undefined ? sanitizePlain(input.displayName) : undefined;
+  if (email && (await UserProfile.exists({ email, _id: { $ne: id }, removedAt: null }))) {
+    throw new AppError("conflict", "Another account already uses this email");
+  }
+  if (email || (displayName !== undefined && displayName !== target.displayName)) {
+    try {
+      await identity.updateUser(target.firebaseUid, { ...(email ? { email } : {}), ...(displayName !== undefined ? { displayName } : {}) });
+    } catch (err) {
+      if (err instanceof IdentityError && err.message === "email_taken") throw new AppError("conflict", "Another account already uses this email");
+      throw err;
+    }
+  }
   const set: Record<string, unknown> = { ...(input.author ? authorProfileUpdate(input.author) : {}) };
+  if (email) set.email = email;
+  if (displayName !== undefined) set.displayName = displayName;
   for (const k of ["role", "canPublish", "disabled"] as const) if (input[k] !== undefined) set[k] = input[k];
   const updated = await UserProfile.findByIdAndUpdate(id, { $set: set }, { returnDocument: "after", runValidators: true }).select(ADMIN_FIELDS).lean();
   return {
-    before: { role: target.role, canPublish: target.canPublish, disabled: target.disabled },
+    before: { email: target.email, displayName: target.displayName, role: target.role, canPublish: target.canPublish, disabled: target.disabled },
     updated: updated!,
   };
 }
@@ -161,10 +180,12 @@ export async function inviteUser(actor: Profile, identity: IdentityProvider, inp
     await UserProfile.updateOne({ _id: profile._id }, { $set: { disabled: false }, $unset: { removedAt: 1 } });
   }
   if (profile) {
-    user = (await updateUser(actor, profile._id, { role: input.role })).updated;
+    user = (await updateUser(actor, identity, profile._id, { role: input.role, ...(input.author ? { author: input.author } : {}) })).updated;
   } else {
     const created = await UserProfile.create({ firebaseUid: uid, email: input.email, displayName: input.displayName, role: input.role });
-    user = created.toObject({ versionKey: false });
+    user = input.author
+      ? (await UserProfile.findByIdAndUpdate(created._id, { $set: authorProfileUpdate(input.author) }, { returnDocument: "after", runValidators: true }).select(ADMIN_FIELDS).lean())!
+      : created.toObject({ versionKey: false });
   }
   return { user, created: !existingUid, resetLink: existingUid ? null : await identity.passwordResetLink(input.email) };
 }

@@ -55,10 +55,14 @@ export type AuthorProfileInput = z.infer<typeof authorProfileSchema>;
 export const listUsersQuery = paginationSchema.extend({
   q: z.string().trim().max(100).optional(),
   role: roleKey.optional(),
+  /** Readers are plain site accounts; staff are everyone holding any other role. */
+  kind: z.enum(["staff", "readers"]).optional(),
 });
 
 export const updateUserSchema = z
   .object({
+    displayName: z.string().trim().min(1).max(120).optional(),
+    email: z.email().max(254).transform((v) => v.toLowerCase()).optional(),
     role: roleKey.optional(),
     canPublish: z.boolean().optional(),
     disabled: z.boolean().optional(),
@@ -72,6 +76,8 @@ export const inviteUserSchema = z
     email: z.email().max(254).transform((v) => v.toLowerCase()),
     role: roleKey,
     displayName: z.string().trim().min(1).max(120).optional(),
+    /** Byline details (photo, bio, social links) can be filled in while adding a reporter. */
+    author: authorProfileSchema.optional(),
   })
   .strict();
 export type InviteUserInput = z.infer<typeof inviteUserSchema>;

@@ -48,12 +48,15 @@ export function createUserController(deps: { identity: IdentityProvider; revalid
     async update(req: Request, res: Response) {
       const { id } = parse(idParams, req.params);
       const input = parse(updateUserSchema, req.body);
-      const { before, updated } = await users.updateUser(req.auth!.profile, id, input);
+      const { before, updated } = await users.updateUser(req.auth!.profile, deps.identity, id, input);
       await audit(req, {
         action: "user.update",
         entityType: "user",
         entityId: String(id),
-        metadata: { from: before, to: { role: input.role, canPublish: input.canPublish, disabled: input.disabled } },
+        metadata: {
+          from: before,
+          to: { email: input.email, displayName: input.displayName, role: input.role, canPublish: input.canPublish, disabled: input.disabled },
+        },
       });
       if (input.author) await deps.revalidate(["authors", "articles", `byline:${String(id)}`]);
       res.json({ data: withId(updated) });
@@ -72,6 +75,7 @@ export function createUserController(deps: { identity: IdentityProvider; revalid
       const { user, created, resetLink } = await users.inviteUser(req.auth!.profile, deps.identity, input);
       const id = String(user._id);
       await audit(req, { action: "user.invite", entityType: "user", entityId: id, metadata: { role: input.role, created } });
+      if (input.author) await deps.revalidate(["authors", "articles", `byline:${id}`]);
       res.status(201).json({ data: { user: withId(user), created, resetLink } });
     },
 
