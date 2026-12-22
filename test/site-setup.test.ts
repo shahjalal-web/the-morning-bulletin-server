@@ -175,10 +175,10 @@ describe("social links and editor formatting", () => {
     expect((await request(ctx.app).put(url).set(author.auth).send({ facebook: "https://facebook.com/x" })).status).toBe(403);
     expect((await request(ctx.app).put(url).set(admin.auth).send({ facebook: "http://facebook.com/x" })).status).toBe(422);
     expect((await request(ctx.app).put(url).set(admin.auth).send({ facebook: "javascript:alert(1)" })).status).toBe(422);
-    const ok = await request(ctx.app).put(url).set(admin.auth).send({ facebook: "https://facebook.com/morningbulletin", youtube: "https://youtube.com/@mb", x: "" });
+    const ok = await request(ctx.app).put(url).set(admin.auth).send({ facebook: "https://facebook.com/timesperspective", youtube: "https://youtube.com/@mb", x: "" });
     expect(ok.status).toBe(200);
     const config = await request(ctx.app).get("/api/v1/config");
-    expect(config.body.data.social).toEqual({ facebook: "https://facebook.com/morningbulletin", youtube: "https://youtube.com/@mb" });
+    expect(config.body.data.social).toEqual({ facebook: "https://facebook.com/timesperspective", youtube: "https://youtube.com/@mb" });
   });
 
   it("keeps paragraph alignment from the editor but no other styles", () => {

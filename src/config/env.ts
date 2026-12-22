@@ -38,7 +38,7 @@ const EnvSchema = z
     CLOUDINARY_CLOUD_NAME: optionalString,
     CLOUDINARY_API_KEY: optionalString,
     CLOUDINARY_API_SECRET: optionalString,
-    CLOUDINARY_FOLDER: z.string().default("the-morning-bulletin"),
+    CLOUDINARY_FOLDER: z.string().default("the-times-perspective"),
     UPLOAD_MAX_BYTES: z.coerce.number().int().min(100_000).max(25_000_000).default(4_000_000),
 
     SMTP_URL: optionalString,

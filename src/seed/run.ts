@@ -13,7 +13,7 @@ import { allModels } from "../shared/models.js";
 import { prepareContent } from "../modules/article/article.editorial.js";
 import { authors, categories, images, stories, tags } from "./content.js";
 
-const IMAGE_CREDIT = "The Morning Bulletin illustration";
+const IMAGE_CREDIT = "The Times Perspective illustration";
 
 export async function seedDatabase(opts: { reset?: boolean; now?: Date } = {}): Promise<{ seeded: boolean }> {
   if (opts.reset) {

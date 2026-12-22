@@ -110,7 +110,7 @@ export function createUserController(deps: { identity: IdentityProvider; revalid
     },
 
     async exportAccount(req: Request, res: Response) {
-      res.setHeader("Content-Disposition", 'attachment; filename="morning-bulletin-account.json"');
+      res.setHeader("Content-Disposition", 'attachment; filename="times-perspective-account.json"');
       res.json(await users.exportAccount(req.auth!.profile));
     },
 

@@ -262,7 +262,7 @@ function pages(contact: Contact): Record<PageKey, { title: L; body: L; needsCont
       title: { bn: "আমাদের সম্পর্কে", en: "About us" },
       body: {
         bn: p(
-          "দ্য মর্নিং বুলেটিন একটি দ্বিভাষিক (বাংলা ও ইংরেজি) অনলাইন সংবাদমাধ্যম। দেশ ও বিশ্বের গুরুত্বপূর্ণ খবর যাচাই করে, সহজ ভাষায় এবং দ্রুত পাঠকের কাছে পৌঁছে দেওয়াই আমাদের লক্ষ্য।",
+          "দ্য টাইমস পারস্পেক্টিভ একটি দ্বিভাষিক (বাংলা ও ইংরেজি) অনলাইন সংবাদমাধ্যম। দেশ ও বিশ্বের গুরুত্বপূর্ণ খবর যাচাই করে, সহজ ভাষায় এবং দ্রুত পাঠকের কাছে পৌঁছে দেওয়াই আমাদের লক্ষ্য।",
           "<h2>আমরা যা করি</h2>",
           "রাজনীতি, অর্থনীতি, শিক্ষা, স্বাস্থ্য, জলবায়ু, খেলা, সংস্কৃতি ও তারুণ্য: প্রতিটি বিষয়ে আমরা খবর, বিশ্লেষণ, ব্যাখ্যা ও মতামত প্রকাশ করি। প্রতিটি প্রতিবেদন প্রকাশের আগে সম্পাদকীয় পর্যালোচনার মধ্য দিয়ে যায়।",
           "<h2>আমাদের অঙ্গীকার</h2>",
@@ -270,7 +270,7 @@ function pages(contact: Contact): Record<PageKey, { title: L; body: L; needsCont
           "আমাদের কাজের নীতিমালা জানতে <a href=\"/bn/info/editorial-policy\">সম্পাদকীয় নীতি</a> দেখুন। কোনো মতামত বা তথ্য জানাতে <a href=\"/bn/info/contact\">যোগাযোগ</a> পাতায় যান।",
         ),
         en: p(
-          "The Morning Bulletin is a bilingual (Bangla and English) online news publication. Our aim is to bring readers the important news from Bangladesh and the world quickly, clearly and verified.",
+          "The Times Perspective is a bilingual (Bangla and English) online news publication. Our aim is to bring readers the important news from Bangladesh and the world quickly, clearly and verified.",
           "<h2>What we do</h2>",
           "We publish news, analysis, explainers and opinion across politics, the economy, education, health, climate, sport, culture and youth. Every story goes through editorial review before it is published.",
           "<h2>Our commitments</h2>",
@@ -388,7 +388,7 @@ function pages(contact: Contact): Record<PageKey, { title: L; body: L; needsCont
         bn: p(
           "এই সাইট ব্যবহার করলে আপনি নিচের শর্তগুলো মেনে নিচ্ছেন।",
           "<h2>কনটেন্টের মালিকানা</h2>",
-          "এই সাইটের লেখা, ছবি ও ভিডিওর স্বত্ব দ্য মর্নিং বুলেটিন বা সংশ্লিষ্ট স্বত্বাধিকারীর। অনুমতি ছাড়া পুরো প্রতিবেদন পুনঃপ্রকাশ করা যাবে না। সূত্র ও লিংক উল্লেখ করে সংক্ষিপ্ত অংশ উদ্ধৃত করা যাবে।",
+          "এই সাইটের লেখা, ছবি ও ভিডিওর স্বত্ব দ্য টাইমস পারস্পেক্টিভ বা সংশ্লিষ্ট স্বত্বাধিকারীর। অনুমতি ছাড়া পুরো প্রতিবেদন পুনঃপ্রকাশ করা যাবে না। সূত্র ও লিংক উল্লেখ করে সংক্ষিপ্ত অংশ উদ্ধৃত করা যাবে।",
           "<h2>অ্যাকাউন্ট</h2>",
           "আপনার অ্যাকাউন্টের নিরাপত্তার দায়িত্ব আপনার। অপব্যবহার, স্প্যাম বা আইনবিরোধী কাজে ব্যবহৃত অ্যাকাউন্ট বন্ধ করা হতে পারে।",
           "<h2>বাইরের লিংক</h2>",
@@ -399,7 +399,7 @@ function pages(contact: Contact): Record<PageKey, { title: L; body: L; needsCont
         en: p(
           "By using this site you agree to the following terms.",
           "<h2>Ownership of content</h2>",
-          "The text, photos and video on this site belong to The Morning Bulletin or their respective owners. Full stories may not be republished without permission. Short extracts may be quoted with credit and a link.",
+          "The text, photos and video on this site belong to The Times Perspective or their respective owners. Full stories may not be republished without permission. Short extracts may be quoted with credit and a link.",
           "<h2>Accounts</h2>",
           "You are responsible for keeping your account secure. Accounts used for abuse, spam or unlawful activity may be closed.",
           "<h2>External links</h2>",
@@ -414,7 +414,7 @@ function pages(contact: Contact): Record<PageKey, { title: L; body: L; needsCont
       title: { bn: "বিজ্ঞাপন দিন", en: "Advertise with us" },
       body: {
         bn: p(
-          "দ্য মর্নিং বুলেটিনে বিজ্ঞাপন দিয়ে বাংলা ও ইংরেজি দুই ভাষার পাঠকের কাছে পৌঁছান।",
+          "দ্য টাইমস পারস্পেক্টিভে বিজ্ঞাপন দিয়ে বাংলা ও ইংরেজি দুই ভাষার পাঠকের কাছে পৌঁছান।",
           "<h2>বিজ্ঞাপনের স্থান</h2>",
           "<ul><li>হেডার ও ফুটার ব্যানার</li><li>প্রচ্ছদের বিভাগগুলোর মাঝে</li><li>প্রতিবেদনের ভেতরে ও পাশের কলামে</li><li>বিভাগ ও তালিকা পাতায়</li></ul>",
           "সব বিজ্ঞাপন 'বিজ্ঞাপন' লেখা দিয়ে স্পষ্টভাবে চিহ্নিত থাকে এবং সংবাদ থেকে আলাদা রাখা হয়।",
@@ -422,7 +422,7 @@ function pages(contact: Contact): Record<PageKey, { title: L; body: L; needsCont
           `<ul>${contactLines("bn")}</ul>`,
         ),
         en: p(
-          "Reach readers in both Bangla and English by advertising with The Morning Bulletin.",
+          "Reach readers in both Bangla and English by advertising with The Times Perspective.",
           "<h2>Placements</h2>",
           "<ul><li>Header and footer banners</li><li>Between sections on the front page</li><li>Inside stories and in the side column</li><li>On section and list pages</li></ul>",
           "Every advertisement is clearly labelled as such and kept separate from the news.",

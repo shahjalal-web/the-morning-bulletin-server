@@ -51,9 +51,9 @@ export interface SeedAuthor {
 }
 
 export const authors: SeedAuthor[] = [
-  { key: "desk", slug: "staff-reporter", name: { bn: "নিজস্ব প্রতিবেদক", en: "Staff Reporter" }, bio: { bn: "দ্য মর্নিং বুলেটিনের প্রতিবেদন দল।", en: "The The Morning Bulletin reporting team." } },
+  { key: "desk", slug: "staff-reporter", name: { bn: "নিজস্ব প্রতিবেদক", en: "Staff Reporter" }, bio: { bn: "দ্য টাইমস পারস্পেক্টিভের প্রতিবেদন দল।", en: "The The Times Perspective reporting team." } },
   { key: "explainer", slug: "explainer-desk", name: { bn: "ব্যাখ্যা ডেস্ক", en: "Explainer Desk" }, bio: { bn: "জটিল বিষয় সহজ ভাষায় বুঝিয়ে বলাই এই ডেস্কের কাজ।", en: "This desk explains complex subjects in plain language." } },
-  { key: "editorial", slug: "editorial-board", name: { bn: "সম্পাদকীয় বিভাগ", en: "Editorial Board" }, bio: { bn: "দ্য মর্নিং বুলেটিনের সম্পাদকীয় অবস্থান ও মতামত।", en: "The editorial voice of The Morning Bulletin." } },
+  { key: "editorial", slug: "editorial-board", name: { bn: "সম্পাদকীয় বিভাগ", en: "Editorial Board" }, bio: { bn: "দ্য টাইমস পারস্পেক্টিভের সম্পাদকীয় অবস্থান ও মতামত।", en: "The editorial voice of The Times Perspective." } },
 ];
 
 export interface SeedImage {

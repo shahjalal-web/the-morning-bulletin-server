@@ -205,7 +205,7 @@ function build() {
   return {
     openapi: "3.1.0",
     info: {
-      title: "The Morning Bulletin API",
+      title: "The Times Perspective API",
       version: "1.0.0",
       description:
         "Versioned REST API. Successful responses use {data, meta?}; errors use {error:{code,message,details?,requestId}}. Cookie-authenticated mutations require the X-CSRF-Token header.",

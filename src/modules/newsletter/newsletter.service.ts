@@ -16,12 +16,12 @@ const RESEND_INTERVAL_MS = 10 * 60 * 1000;
 function confirmationEmail(locale: Locale, confirmUrl: string, unsubscribeUrl: string) {
   if (locale === "bn") {
     return {
-      subject: "দ্য মর্নিং বুলেটিন নিউজলেটার: সাবস্ক্রিপশন নিশ্চিত করুন",
+      subject: "দ্য টাইমস পারস্পেক্টিভ নিউজলেটার: সাবস্ক্রিপশন নিশ্চিত করুন",
       text: `নিউজলেটারে সাবস্ক্রাইব করতে নিচের লিংকে গিয়ে নিশ্চিত করুন (৪৮ ঘণ্টা কার্যকর):\n${confirmUrl}\n\nআপনি অনুরোধ না করে থাকলে এই ইমেইল উপেক্ষা করুন; নিশ্চিত না করলে আপনাকে কোনো ইমেইল পাঠানো হবে না।\n\nযেকোনো সময় বাতিল: ${unsubscribeUrl}`,
     };
   }
   return {
-    subject: "The Morning Bulletin newsletter: please confirm your subscription",
+    subject: "The Times Perspective newsletter: please confirm your subscription",
     text: `Confirm your subscription using the link below (valid for 48 hours):\n${confirmUrl}\n\nIf you did not ask for this, ignore this email; you will not be subscribed unless you confirm.\n\nUnsubscribe at any time: ${unsubscribeUrl}`,
   };
 }
